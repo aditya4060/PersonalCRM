@@ -16,10 +16,13 @@ export default function DailyLog() {
         body: JSON.stringify({ dailyParagraph: paragraph, date, context: { homeCity: "San Francisco" } }),
       });
       const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.details || data.error || "Unknown error from server");
+      }
       setPreview(data);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      alert("Failed to generate preview");
+      alert("Failed to generate preview: " + e.message);
     } finally {
       setLoading(false);
     }

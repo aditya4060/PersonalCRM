@@ -32,7 +32,7 @@ async function startServer() {
       `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.1-pro-preview",
+        model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
         contents: [
           { role: "user", parts: [{ text: promptContext }] }
         ],
@@ -137,9 +137,9 @@ async function startServer() {
       });
 
       res.json(JSON.parse(response.text || "{}"));
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      res.status(500).json({ error: "Failed to generate preview" });
+      res.status(500).json({ error: "Failed to generate preview", details: error.message || String(error) });
     }
   });
 
@@ -159,7 +159,7 @@ async function startServer() {
       `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.1-pro-preview",
+        model: process.env.GEMINI_MODEL || "gemini-1.5-flash",
         contents: [ { role: "user", parts: [{ text: promptContext }] }],
         config: {
           systemInstruction: "You are my personal operating system reflecting on the week. Provide concise and structured insights.",

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { Button, Input, Label, Card } from "../components/ui";
 
 export default function Login() {
@@ -10,6 +10,11 @@ export default function Login() {
     e.preventDefault();
     if (pin !== "3485") {
       alert("Invalid PIN.");
+      return;
+    }
+
+    if (!isSupabaseConfigured) {
+      alert("Supabase environment variables are missing! Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your deployment environment (e.g. Vercel).");
       return;
     }
 

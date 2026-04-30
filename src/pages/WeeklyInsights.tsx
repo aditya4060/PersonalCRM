@@ -18,10 +18,13 @@ export default function WeeklyInsights() {
         })
       });
       const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.details || data.error || "Unknown error from server");
+      }
       setInsight(data);
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      alert("Failed to generate insights");
+      alert("Failed to generate insights: " + e.message);
     } finally {
       setLoading(false);
     }
