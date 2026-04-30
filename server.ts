@@ -1,12 +1,20 @@
 import express from "express";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import path from "path";
 import * as dotenv from "dotenv";
 
 dotenv.config();
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let aiClient: GoogleGenAI | null = null;
+function getAI() {
+  if (!aiClient) {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error("GEMINI_API_KEY environment variable is not set. Please configure it in your deployment platform.");
+    }
+    aiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  }
+  return aiClient;
+}
 
 async function startServer() {
   const app = express();
@@ -17,6 +25,7 @@ async function startServer() {
   // API Route: Preview Daily Log
   app.post("/api/ai/preview-daily-log", async (req, res) => {
     try {
+      const ai = getAI();
       const { dailyParagraph, date, context } = req.body;
       const { homeCity, existingPeople = [], lastDiaryEntries = [], learningMemory = [] } = context || {};
 
@@ -146,6 +155,7 @@ async function startServer() {
   // API Route: Generate Weekly Insights
   app.post("/api/ai/generate-weekly-insights", async (req, res) => {
     try {
+      const ai = getAI();
       const { weekStart, weekEnd, context } = req.body;
       
       const promptContext = `
@@ -180,14 +190,15 @@ async function startServer() {
       });
 
       res.json(JSON.parse(response.text || "{}"));
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      res.status(500).json({ error: "Failed to generate weekly insights" });
+      res.status(500).json({ error: "Failed to generate weekly insights", details: error.message || String(error) });
     }
   });
 
   // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",

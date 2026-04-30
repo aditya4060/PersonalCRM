@@ -15,9 +15,16 @@ export default function DailyLog() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dailyParagraph: paragraph, date, context: { homeCity: "San Francisco" } }),
       });
-      const data = await resp.json();
+      
+      let data;
+      try {
+        data = await resp.json();
+      } catch (err) {
+        throw new Error("Server returned an invalid response (possibly a 500 HTML page). Check Vercel logs or your API keys.");
+      }
+
       if (!resp.ok) {
-        throw new Error(data.details || data.error || "Unknown error from server");
+        throw new Error(data?.details || data?.error || "Unknown error from server");
       }
       setPreview(data);
     } catch (e: any) {

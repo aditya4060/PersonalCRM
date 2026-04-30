@@ -17,9 +17,15 @@ export default function WeeklyInsights() {
           context: { diaryEntries: [], people: [], tasks: [], learning: [] } 
         })
       });
-      const data = await resp.json();
+      let data;
+      try {
+        data = await resp.json();
+      } catch (err) {
+        throw new Error("Server returned an invalid response. Check Vercel logs or your API keys.");
+      }
+      
       if (!resp.ok) {
-        throw new Error(data.details || data.error || "Unknown error from server");
+        throw new Error(data?.details || data?.error || "Unknown error from server");
       }
       setInsight(data);
     } catch (e: any) {
