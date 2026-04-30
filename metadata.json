@@ -1,0 +1,6 @@
+{
+  "name": "Personal Operating System",
+  "description": "A daily log, people CRM, tasks, and learning memory app using AI and Supabase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
